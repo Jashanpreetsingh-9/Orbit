@@ -25,6 +25,16 @@ var angle = 0f;
 var distance = 14f;
 var height = 0.5f;
 
+var image = Raylib.LoadImage("textures/earth.png");
+Raylib.ImageRotateCCW(ref image);
+Raylib.ImageFlipVertical(ref image);
+
+var earthTexture = Raylib.LoadTextureFromImage(image);
+Raylib.UnloadImage(image);
+
+var earthModel = Raylib.LoadModelFromMesh(Raylib.GenMeshSphere(1, 32, 32));
+Raylib.SetMaterialTexture(ref earthModel, 0, MaterialMapIndex.Albedo, ref earthTexture);
+
 while (!Raylib.WindowShouldClose())
 {
     simulation.Update(Raylib.GetFrameTime() * 0.1);
@@ -57,7 +67,21 @@ while (!Raylib.WindowShouldClose())
     Raylib.DrawSphere(new Vector3(0, 0, 0), 0.75f, Color.Yellow);
     foreach (var planet in simulation.Planets)
     {
-        Raylib.DrawSphere(ToScreen(planet.Body.Position), planet.Radius, planet.Color);
+        if (planet.Name == "Earth")
+        {
+            Raylib.DrawModelEx(
+                earthModel,
+                ToScreen(planet.Body.Position),
+                new Vector3(1, 0, 0), -90,
+                new Vector3(planet.Radius),
+                Color.White
+            );
+        }
+        else
+        {
+            Raylib.DrawSphere(ToScreen(planet.Body.Position), planet.Radius, planet.Color);
+        }
+
     }
     Raylib.EndMode3D();
     Raylib.EndDrawing();
@@ -75,6 +99,5 @@ Vector3 ToScreen(Vec2 p)
     var scale = 2 * Math.Sqrt(r) / r;
     return new Vector3((float)(p.X * scale), 0, (float)(-p.Y * scale));
 }
-
 
 
