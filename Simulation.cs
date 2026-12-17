@@ -5,17 +5,17 @@ class Simulation
     private const double G = 4 * Math.PI * Math.PI;
     private const double Dt = 0.001; // years, 0.001 * 365 * 24 = 8.76 hrs
     private double bucket = 0.0;
-    public Body Sun { get; } = new Body { Mass = 1 };
+    public Body Sun { get; } = new Body { Mass = 1, Position = new Vec2(0, 0), Velocity = new Vec2(0, 0) };
     public List<Planet> Planets { get; } = new List<Planet>
     {
-            MakePlanet("Mercury", 0.39, 1.66e-7, 0.035f, Color.Gray),
-            MakePlanet("Venus", 0.72, 2.45e-6, 0.055f, Color.Orange),
-            MakePlanet("Earth", 1, 3.0e-6, 0.057f, Color.Blue),
-            MakePlanet("Mars", 1.52, 3.23e-7, 0.04f, Color.Red),
-            MakePlanet("Jupiter", 5.2, 9.55e-4, 0.42f, Color.Beige),
-            MakePlanet("Saturn", 9.5, 2.86e-4, 0.35f, Color.Gold),
-            MakePlanet("Uranus", 19.2, 4.37e-5, 0.23f, Color.SkyBlue),
-            MakePlanet("Neptune", 30, 5.15e-5, 0.22f, Color.DarkBlue)
+            MakePlanet("Mercury", 0.39, 1.66e-7, 0.035f, 58.6f),
+            MakePlanet("Venus", 0.72, 2.45e-6, 0.055f, -243f),
+            MakePlanet("Earth", 1, 3.0e-6, 0.057f, 1f),
+            MakePlanet("Mars", 1.52, 3.23e-7, 0.04f, 1.03f),
+            MakePlanet("Jupiter", 5.2, 9.55e-4, 0.42f, 0.41f),
+            MakePlanet("Saturn", 9.5, 2.86e-4, 0.35f, 0.44f),
+            MakePlanet("Uranus", 19.2, 4.37e-5, 0.23f, -0.72f),
+            MakePlanet("Neptune", 30, 5.15e-5, 0.22f, 0.67f)
     };
 
     public List<Vec2> PredictOrbit(Body body)
@@ -51,7 +51,7 @@ class Simulation
         }
     }
 
-    private static Planet MakePlanet(string name, double distance, double mass, float radius, Color color)
+    private static Planet MakePlanet(string name, double distance, double mass, float radius, float DayLength)
     {
         var body = new Body
         {
@@ -59,6 +59,6 @@ class Simulation
             Position = new Vec2(distance, 0),
             Velocity = new Vec2(0, 2 * Math.PI / Math.Sqrt(distance))
         };
-        return new Planet(name, body, radius, color);
+        return new Planet(name, body, radius, DayLength);
     }
 }
