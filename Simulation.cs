@@ -5,7 +5,7 @@ class Simulation
     private const double G = 4 * Math.PI * Math.PI;
     private const double Dt = 0.001; // years, 0.001 * 365 * 24 = 8.76 hrs
     private double bucket = 0.0;
-    public Body Sun { get; } = new Body { Mass = 1, Position = new Vec2(0, 0), Velocity = new Vec2(0, 0) };
+    public Body Sun { get; } = new Body { Mass = 1, Position = new Vec3(0, 0, 0), Velocity = new Vec3(0, 0, 0) };
     public List<Planet> Planets { get; } = new List<Planet>
     {
             MakePlanet("Mercury", 0.39, 1.66e-7, 0.035f, 58.6f),
@@ -18,7 +18,7 @@ class Simulation
             MakePlanet("Neptune", 30, 5.15e-5, 0.22f, 0.67f)
     };
 
-    public List<Vec2> PredictOrbit(Body body)
+    public List<Vec3> PredictOrbit(Body body)
     {
         var ghost = new Body
         {
@@ -27,7 +27,7 @@ class Simulation
             Velocity = body.Velocity
         };
         var step = Math.Pow(body.Position.X, 1.5) / 1000;
-        var points = new List<Vec2>();
+        var points = new List<Vec3>();
 
         for (var i = 0; i <= 1000; i++)
         {
@@ -56,8 +56,8 @@ class Simulation
         var body = new Body
         {
             Mass = mass,
-            Position = new Vec2(distance, 0),
-            Velocity = new Vec2(0, 2 * Math.PI / Math.Sqrt(distance))
+            Position = new Vec3(distance, 0, 0),
+            Velocity = new Vec3(0, 2 * Math.PI / Math.Sqrt(distance), 0)
         };
         return new Planet(name, body, radius, DayLength);
     }

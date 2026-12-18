@@ -1,1 +1,0 @@
-readonly record struct Vec2(double X, double Y);
