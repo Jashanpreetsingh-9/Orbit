@@ -3,7 +3,7 @@ using Raylib_cs;
 using System.Numerics;
 
 Raylib.SetConfigFlags(ConfigFlags.Msaa4xHint);
-Raylib.InitWindow(1800, 950, "Orbit");
+Raylib.InitWindow(1920, 1000, "Orbit");
 Raylib.SetTargetFPS(120);
 
 var simulation = new Simulation();

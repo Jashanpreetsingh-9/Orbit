@@ -1,32 +1,56 @@
 // Units: distance = AU, time = years, mass = Suns
 using Raylib_cs;
+using System.Globalization;
 class Simulation
 {
+    private static double Num(string text) => double.Parse(text, CultureInfo.InvariantCulture);
     private const double G = 4 * Math.PI * Math.PI;
     private const double Dt = 0.001; // years, 0.001 * 365 * 24 = 8.76 hrs
     private double bucket = 0.0;
     public Body Sun { get; } = new Body { Mass = 1, Position = new Vec3(0, 0, 0), Velocity = new Vec3(0, 0, 0) };
-    public List<Planet> Planets { get; } = new List<Planet>
+
+    Dictionary<string, (double Mass, float Radius, float DayLength)> info = new()
     {
-            MakePlanet("Mercury", 0.39, 1.66e-7, 0.035f, 58.6f),
-            MakePlanet("Venus", 0.72, 2.45e-6, 0.055f, -243f),
-            MakePlanet("Earth", 1, 3.0e-6, 0.057f, 1f),
-            MakePlanet("Mars", 1.52, 3.23e-7, 0.04f, 1.03f),
-            MakePlanet("Jupiter", 5.2, 9.55e-4, 0.42f, 0.41f),
-            MakePlanet("Saturn", 9.5, 2.86e-4, 0.35f, 0.44f),
-            MakePlanet("Uranus", 19.2, 4.37e-5, 0.23f, -0.72f),
-            MakePlanet("Neptune", 30, 5.15e-5, 0.22f, 0.67f)
+        ["Mercury"] = (1.66e-7, 0.035f, 58.6f),
+        ["Venus"] = (2.45e-6, 0.055f, -243f),
+        ["Earth"] = (3.0e-6, 0.057f, 1f),
+        ["Mars"] = (3.23e-7, 0.04f, 1.03f),
+        ["Jupiter"] = (9.55e-4, 0.42f, 0.41f),
+        ["Saturn"] = (2.86e-4, 0.35f, 0.44f),
+        ["Uranus"] = (4.37e-5, 0.23f, -0.72f),
+        ["Neptune"] = (5.15e-5, 0.22f, 0.67f),
     };
 
+    public List<Planet> Planets { get; } = new();
+
+    public Simulation()
+    {
+        foreach (var line in File.ReadAllLines("Planets.csv"))
+        {
+            if (string.IsNullOrWhiteSpace(line)) continue;
+
+            var parts = line.Split(',');
+            var name = parts[0];
+            var position = new Vec3(Num(parts[1]), Num(parts[2]), Num(parts[3]));
+            var velocity = new Vec3(Num(parts[4]), Num(parts[5]), Num(parts[6]));
+
+            var (mass, radius, dayLength) = info[name];
+            Planets.Add(MakePlanet(name, mass, position, velocity, radius, dayLength));
+        }
+    }
     public List<Vec3> PredictOrbit(Body body)
     {
+        var r = (body.Position - Sun.Position).Length;
+        var v = body.Velocity.Length;
+        var a = 1 / (2 / r - v * v / G);
         var ghost = new Body
         {
             Mass = body.Mass,
             Position = body.Position,
             Velocity = body.Velocity
         };
-        var step = Math.Pow(body.Position.X, 1.5) / 1000;
+
+        var step = Math.Pow(a, 1.5) / 1000;
         var points = new List<Vec3>();
 
         for (var i = 0; i <= 1000; i++)
@@ -51,13 +75,13 @@ class Simulation
         }
     }
 
-    private static Planet MakePlanet(string name, double distance, double mass, float radius, float DayLength)
+    private static Planet MakePlanet(string name, double mass, Vec3 position, Vec3 velocity, float radius, float DayLength)
     {
         var body = new Body
         {
             Mass = mass,
-            Position = new Vec3(distance, 0, 0),
-            Velocity = new Vec3(0, 2 * Math.PI / Math.Sqrt(distance), 0)
+            Position = position,
+            Velocity = velocity
         };
         return new Planet(name, body, radius, DayLength);
     }
