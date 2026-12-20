@@ -6,6 +6,9 @@
 # dotenv files
 .env
 
+# Local Release files
+release/
+
 # User-specific files
 *.rsuser
 *.suo
