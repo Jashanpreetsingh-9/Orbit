@@ -10,5 +10,10 @@
   <ItemGroup>
     <PackageReference Include="Raylib-cs" Version="8.1.0" />
   </ItemGroup>
-
+    
+<ItemGroup>
+  <None Include="textures\**" CopyToOutputDirectory="PreserveNewest" />
+  <None Include="shaders\**" CopyToOutputDirectory="PreserveNewest" />
+  <None Include="Planets.csv" CopyToOutputDirectory="PreserveNewest" />
+</ItemGroup>
 </Project>

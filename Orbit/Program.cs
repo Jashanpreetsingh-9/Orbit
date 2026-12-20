@@ -1,6 +1,8 @@
-﻿// Units: distance = AU, time = years, mass = Suns
-using Raylib_cs;
+﻿using Raylib_cs;
 using System.Numerics;
+Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+// Units: distance = AU, time = years, mass = Suns
+
 
 Raylib.SetConfigFlags(ConfigFlags.Msaa4xHint);
 Raylib.InitWindow(1920, 1000, "Orbit");
