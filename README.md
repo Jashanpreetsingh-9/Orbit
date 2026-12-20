@@ -6,9 +6,7 @@ A 3D solar system in C#, started from NASA JPL's real planet positions and moved
 
 ### Full tour
 
-<!-- On github.com, edit this file and drag docs/demo_tour.mp4 onto the line below.
-     GitHub will replace it with a user-attachments link that plays inline.
-     Then you can delete this comment. -->
+https://github.com/user-attachments/assets/f3c0a064-beef-492f-ba1f-16a4f8b3e340
 
 [Watch the 28 second tour](docs/demo_tour.mp4): planetary transits across the Sun, Earth crossing in front of it, and Jupiter turning from night to day.
 
