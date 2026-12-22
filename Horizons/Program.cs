@@ -1,8 +1,12 @@
-﻿using System.Globalization;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using var http = new HttpClient();
 
 var csv = new List<string>();
 string[] planets = ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"];
+var sun = await FetchState(http, "10");
+Console.WriteLine($"{"Sun"} {99}: {sun[0].Length} AU, {sun[1].Length} AU/year");
+csv.Add($"Sun,{sun[0].X},{sun[0].Y},{sun[0].Z}, {sun[1].X},{sun[1].Y},{sun[1].Z}");
 for (var i = 1; i < 9; i++)
 {
     var name = planets[i - 1];
@@ -20,7 +24,7 @@ async Task<Vec3[]> FetchState(HttpClient http, string id)
         $"&COMMAND='{id}'" +
         "&OBJ_DATA='NO'" +
         "&EPHEM_TYPE='VECTORS'" +
-        "&CENTER='500@10'" +
+        "&CENTER='500@0'" +
         "&START_TIME='2026-12-18'" +
         "&STOP_TIME='2026-12-19'" +
         "&STEP_SIZE='1d'" +

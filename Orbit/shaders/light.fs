@@ -11,6 +11,7 @@ void main()
 {
     vec3 toSun = normalize(-worldPosition);
     float light = max(dot(normalize(normal), toSun), 0.0);
-    vec3 surface = texture(texture0, uv).rgb;
-    finalColor = vec4(surface * (0.08 + light), 1.0);
+    vec4 texel = texture(texture0, uv);
+    vec3 surface = texel.rgb;
+    finalColor = vec4(surface * (0.08 + light), texel.a);
 }

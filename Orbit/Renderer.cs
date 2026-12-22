@@ -7,6 +7,7 @@ class Renderer
     private readonly List<List<Vector3>> orbits = new();
     private readonly List<Vector3> stars = new();
     private readonly Model sunModel;
+    private readonly Model ringModel;
     private float spin = 0f;
 
     public Renderer(Simulation simulation)
@@ -34,6 +35,9 @@ class Renderer
             );
             stars.Add(Vector3.Normalize(direction) * 500);
         }
+
+        ringModel = LoadRingModel();
+        Raylib.SetMaterialShader(ref ringModel, 0, ref lighting);
     }
 
     public void Draw(Simulation simulation, Camera3D camera)
@@ -73,16 +77,14 @@ class Renderer
             );
             if (planet.Name == "Saturn")
             {
-                var ringColor = Raylib.Fade(new Color(220, 200, 155, 255), 0.5f);
-                for (var r = 1.25f; r < 2.27f; r += 0.01f)
-                {
-                    Raylib.DrawCircle3D(
-                        View.ToScreen(planet.Body.Position),
-                        planet.Radius * r,
-                        new Vector3(1, 0, 0), 90 - 27,
-                        ringColor
-                    );
-                }
+                Raylib.DrawModelEx(
+                    ringModel,
+                    View.ToScreen(planet.Body.Position),
+                    new Vector3(1, 0, 0),
+                    27,
+                    new Vector3(planet.Radius),
+                    Color.White
+                );
             }
         }
         Raylib.EndMode3D();
@@ -103,6 +105,55 @@ class Renderer
         Raylib.SetMaterialTexture(ref model, 0, MaterialMapIndex.Albedo, ref texture);
 
         model.Transform = Raymath.MatrixRotateX(-90 * Raylib.DEG2RAD);
+        return model;
+    }
+
+    private static Model LoadRingModel()
+    {
+        const int N = 128;
+        const float inner = 1.25f, outer = 2.27f;
+
+        var mesh = new Mesh(2 * N, 2 * N);
+        mesh.AllocVertices();
+        mesh.AllocTexCoords();
+        mesh.AllocNormals();
+        mesh.AllocIndices();
+
+        var vertices = mesh.VerticesAs<Vector3>();
+        var texcoords = mesh.TexCoordsAs<Vector2>();
+        var normals = mesh.NormalsAs<Vector3>();
+        var indices = mesh.IndicesAs<ushort>();
+
+        for (var k = 0; k < N; k++)
+        {
+            var angle = 2 * MathF.PI * k / N;
+            var next = (k + 1) % N;
+            var cos = MathF.Cos(angle);
+            var sin = MathF.Sin(angle);
+
+            vertices[2 * k] = new Vector3(inner * cos, 0, inner * sin);
+            vertices[2 * k + 1] = new Vector3(outer * cos, 0, outer * sin);
+
+            texcoords[2 * k] = new Vector2(0, 0.5f);
+            texcoords[2 * k + 1] = new Vector2(1, 0.5f);
+
+            // flat ring, faces straight up
+            normals[2 * k] = new Vector3(0, 1, 0);
+            normals[2 * k + 1] = new Vector3(0, 1, 0);
+
+            // slice k = 2 triangles between spoke k and spoke next
+            indices[6 * k + 0] = (ushort)(2 * k);
+            indices[6 * k + 1] = (ushort)(2 * next);
+            indices[6 * k + 2] = (ushort)(2 * k + 1);
+            indices[6 * k + 3] = (ushort)(2 * next);
+            indices[6 * k + 4] = (ushort)(2 * next + 1);
+            indices[6 * k + 5] = (ushort)(2 * k + 1);
+        }
+
+        Raylib.UploadMesh(ref mesh, false);
+        var model = Raylib.LoadModelFromMesh(mesh);
+        var texture = Raylib.LoadTexture("textures/saturn_ring.png");
+        Raylib.SetMaterialTexture(ref model, 0, MaterialMapIndex.Albedo, ref texture);
         return model;
     }
 }

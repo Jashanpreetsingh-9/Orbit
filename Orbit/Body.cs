@@ -11,11 +11,14 @@ class Body
 
     public void ApplyGravity(Body Source, double dt, double G)
     {
+
         var toSource = Source.Position - Position;
         var distance = toSource.Length;
-
-        var pull = G * Source.Mass / (distance * distance);
-        Velocity += toSource * (pull / distance) * dt;
+        if (distance != 0)
+        {
+            var pull = G * Source.Mass / (distance * distance);
+            Velocity += toSource * (pull / distance) * dt;
+        }
     }
 }
 

@@ -1,5 +1,4 @@
 // Units: distance = AU, time = years, mass = Suns
-using Raylib_cs;
 using System.Globalization;
 class Simulation
 {
@@ -7,10 +6,11 @@ class Simulation
     private const double G = 4 * Math.PI * Math.PI;
     private const double Dt = 0.001; // years, 0.001 * 365 * 24 = 8.76 hrs
     private double bucket = 0.0;
-    public Body Sun { get; } = new Body { Mass = 1, Position = new Vec3(0, 0, 0), Velocity = new Vec3(0, 0, 0) };
+    public Body Sun { get; } = new Body { Mass = 1, Position = new Vec3(0, 0, 0), Velocity = new Vec3(0, 0, 0) }; // position and velocity come from Planets.csv
 
     Dictionary<string, (double Mass, float Radius, float DayLength)> info = new()
     {
+
         ["Mercury"] = (1.66e-7, 0.035f, 58.6f),
         ["Venus"] = (2.45e-6, 0.055f, -243f),
         ["Earth"] = (3.0e-6, 0.057f, 1f),
@@ -20,6 +20,9 @@ class Simulation
         ["Uranus"] = (4.37e-5, 0.23f, -0.72f),
         ["Neptune"] = (5.15e-5, 0.22f, 0.67f),
     };
+
+    private readonly List<Body> bodies = new();
+
 
     public List<Planet> Planets { get; } = new();
 
@@ -34,8 +37,20 @@ class Simulation
             var position = new Vec3(Num(parts[1]), Num(parts[2]), Num(parts[3]));
             var velocity = new Vec3(Num(parts[4]), Num(parts[5]), Num(parts[6]));
 
+            if (name == "Sun")
+            {
+                Sun.Position = position;
+                Sun.Velocity = velocity;
+                continue;
+            }
             var (mass, radius, dayLength) = info[name];
             Planets.Add(MakePlanet(name, mass, position, velocity, radius, dayLength));
+        }
+
+        bodies.Add(Sun);
+        foreach (var planet in Planets)
+        {
+            bodies.Add(planet.Body);
         }
     }
     public List<Vec3> PredictOrbit(Body body)
@@ -66,10 +81,22 @@ class Simulation
         bucket += years;
         while (bucket >= Dt)
         {
-            foreach (var planet in Planets)
+            foreach (var body in bodies)
             {
-                planet.Body.ApplyGravity(Sun, Dt, G);
-                planet.Body.Move(Dt);
+                foreach (var puller in bodies)
+                {
+                    if (puller == body)
+                    {
+                        continue;
+                    }
+                    body.ApplyGravity(puller, Dt, G);
+
+                }
+
+            }
+            foreach (var body in bodies)
+            {
+                body.Move(Dt);
             }
             bucket -= Dt;
         }
